@@ -131,7 +131,7 @@ while ($t_row = $timeline_chart_query->fetch_assoc()) {
     $timeline_counts[] = $t_row['count'];
 }
 
-// Prepare Chart Data: TESDA Badge Certification Ratios
+// Prepare Chart Data: TESDA Certification Ratios
 $stmt_tesda = $conn->prepare("SELECT SUM(CASE WHEN tesda_certification IS NOT NULL AND tesda_certification != '' AND tesda_certification != 'None' THEN 1 ELSE 0 END) as certified, SUM(CASE WHEN tesda_certification IS NULL OR tesda_certification = '' OR tesda_certification = 'None' THEN 1 ELSE 0 END) as uncertified FROM alumni WHERE $where_sql");
 if (!empty($params)) {
     $stmt_tesda->bind_param($types, ...$params);
@@ -417,7 +417,7 @@ $tesda_uncertified = $tesda_data['uncertified'] ?? 0;
                     <div class="col-xl-5">
                         <div class="card metric-card shadow-sm p-4">
                             <h6 class="fw-bold mb-3 text-dark"><i class="bi bi-award me-2"></i>TESDA Certification
-                                Profile Status Distribution</h6>
+                                Status Distribution</h6>
                             <div style="height: 300px; position: relative;">
                                 <canvas id="tesdaBarChart"></canvas>
                             </div>
@@ -568,7 +568,7 @@ $tesda_uncertified = $tesda_data['uncertified'] ?? 0;
                                     <th>Email / Contact Address</th>
                                     <th>Program</th>
                                     <th>Year Graduated</th>
-                                    <th>TESDA Badge</th>
+                                    <th>TESDA Certification</th>
                                     <th>Status</th>
                                     <th>Form</th>
                                     <th>Stage</th>

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jun 22, 2026 at 05:18 AM
+-- Generation Time: Jun 25, 2026 at 11:53 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -49,19 +49,36 @@ INSERT INTO `admins` (`id`, `username`, `password`, `created_at`) VALUES
 
 CREATE TABLE `alumni` (
   `id` int(11) NOT NULL,
+  `username` varchar(50) NOT NULL,
   `first_name` varchar(50) NOT NULL,
   `middle_name` varchar(50) DEFAULT NULL,
   `last_name` varchar(50) NOT NULL,
   `birthday` date NOT NULL,
   `email` varchar(100) NOT NULL,
   `contact_number` varchar(20) NOT NULL,
-  `program_taken` varchar(100) NOT NULL,
-  `tesda_certification` varchar(100) DEFAULT NULL,
-  `year_graduated` int(4) NOT NULL,
-  `employment_status` varchar(20) NOT NULL,
+  `image_path` varchar(255) DEFAULT NULL,
+  `password` varchar(255) NOT NULL,
+  `employment_status` varchar(20) NOT NULL DEFAULT 'Unemployed',
   `employment_form` varchar(20) DEFAULT NULL,
   `employment_stage` varchar(20) DEFAULT NULL,
-  `registration_date` timestamp NOT NULL DEFAULT current_timestamp()
+  `registration_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  `testimonial` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `alumni_programs`
+--
+
+CREATE TABLE `alumni_programs` (
+  `id` int(11) NOT NULL,
+  `alumni_id` int(11) NOT NULL,
+  `program_taken` varchar(100) NOT NULL,
+  `tesda_certification` varchar(100) DEFAULT NULL,
+  `certificate_path` varchar(255) DEFAULT NULL,
+  `year_graduated` int(4) NOT NULL,
+  `added_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -80,7 +97,15 @@ ALTER TABLE `admins`
 --
 ALTER TABLE `alumni`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`),
   ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indexes for table `alumni_programs`
+--
+ALTER TABLE `alumni_programs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_alumni_id` (`alumni_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -97,6 +122,22 @@ ALTER TABLE `admins`
 --
 ALTER TABLE `alumni`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `alumni_programs`
+--
+ALTER TABLE `alumni_programs`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `alumni_programs`
+--
+ALTER TABLE `alumni_programs`
+  ADD CONSTRAINT `fk_alumni_programs_alumni` FOREIGN KEY (`alumni_id`) REFERENCES `alumni` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

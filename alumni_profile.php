@@ -64,58 +64,58 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['action'])) {
 
     // ACTION: Upload Image Profile Modal Form
     if ($_POST['action'] === 'upload_photo') {
-    if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] === UPLOAD_ERR_OK) {
-        $file_tmp = $_FILES['profile_image']['tmp_name'];
-        $file_name = $_FILES['profile_image']['name'];
-        $file_size = $_FILES['profile_image']['size'];
-        $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+        if (isset($_FILES['profile_image']) && $_FILES['profile_image']['error'] === UPLOAD_ERR_OK) {
+            $file_tmp = $_FILES['profile_image']['tmp_name'];
+            $file_name = $_FILES['profile_image']['name'];
+            $file_size = $_FILES['profile_image']['size'];
+            $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
 
-        $allowed_extensions = ['jpg', 'jpeg', 'png'];
+            $allowed_extensions = ['jpg', 'jpeg', 'png'];
 
-        if (!in_array($file_ext, $allowed_extensions)) {
-            header("Location: alumni_profile.php?err=invalid_type");
-            exit;
-        } elseif ($file_size > 2 * 1024 * 1024) { // 2MB Limit
-            header("Location: alumni_profile.php?err=large_file");
-            exit;
-        } else {
-            // 1. Sanitize both Last Name and First Name (Uppercase, alphanumeric only)
-            $clean_last = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $user_profile['last_name']));
-            $clean_first = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $user_profile['first_name']));
-            
-            // 2. Combine to build your exact folder structure rule (e.g., "1_CRUZ_JAMES")
-            $user_folder = $alumni_id . "_" . $clean_last . "_" . $clean_first;
+            if (!in_array($file_ext, $allowed_extensions)) {
+                header("Location: alumni_profile.php?err=invalid_type");
+                exit;
+            } elseif ($file_size > 2 * 1024 * 1024) { // 2MB Limit
+                header("Location: alumni_profile.php?err=large_file");
+                exit;
+            } else {
+                // 1. Sanitize both Last Name and First Name (Uppercase, alphanumeric only)
+                $clean_last = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $user_profile['last_name']));
+                $clean_first = strtoupper(preg_replace('/[^a-zA-Z0-9]/', '', $user_profile['first_name']));
 
-            // 3. Point to the dedicated profile subfolder path
-            $target_dir = "uploads/profile/" . $user_folder . "/";
-            if (!is_dir($target_dir)) {
-                mkdir($target_dir, 0755, true);
-            }
+                // 2. Combine to build your exact folder structure rule (e.g., "1_CRUZ_JAMES")
+                $user_folder = $alumni_id . "_" . $clean_last . "_" . $clean_first;
 
-            // 4. Construct the unique profile image file name using a timestamp
-            $new_filename = "profile_" . time() . "." . $file_ext; 
-            $target_file = $target_dir . $new_filename;
-
-            // 5. Move the uploaded file and clear up stale profile assets
-            if (move_uploaded_file($file_tmp, $target_file)) {
-                // Delete old image from server if it exists to keep storage clean
-                if (!empty($user_profile['image_path']) && file_exists($user_profile['image_path'])) {
-                    unlink($user_profile['image_path']);
+                // 3. Point to the dedicated profile subfolder path
+                $target_dir = "uploads/profile/" . $user_folder . "/";
+                if (!is_dir($target_dir)) {
+                    mkdir($target_dir, 0755, true);
                 }
 
-                $stmt = $conn->prepare("UPDATE alumni SET image_path = ? WHERE id = ?");
-                $stmt->bind_param("si", $target_file, $alumni_id);
-                $stmt->execute();
-                $stmt->close();
+                // 4. Construct the unique profile image file name using a timestamp
+                $new_filename = "profile_" . time() . "." . $file_ext;
+                $target_file = $target_dir . $new_filename;
 
-                header("Location: alumni_profile.php?msg=photo_saved");
-                exit;
+                // 5. Move the uploaded file and clear up stale profile assets
+                if (move_uploaded_file($file_tmp, $target_file)) {
+                    // Delete old image from server if it exists to keep storage clean
+                    if (!empty($user_profile['image_path']) && file_exists($user_profile['image_path'])) {
+                        unlink($user_profile['image_path']);
+                    }
+
+                    $stmt = $conn->prepare("UPDATE alumni SET image_path = ? WHERE id = ?");
+                    $stmt->bind_param("si", $target_file, $alumni_id);
+                    $stmt->execute();
+                    $stmt->close();
+
+                    header("Location: alumni_profile.php?msg=photo_saved");
+                    exit;
+                }
             }
         }
+        header("Location: alumni_profile.php?err=upload_failed");
+        exit;
     }
-    header("Location: alumni_profile.php?err=upload_failed");
-    exit;
-}
 
     // ACTION: Delete Existing Avatar Picture
     if ($_POST['action'] === 'delete_photo') {
@@ -658,28 +658,47 @@ $programs_stmt->close();
                             <label class="form-label small fw-medium">SOP Track / Program Course Title</label>
                             <select name="program_taken" class="form-select text-dark" required>
                                 <option value="" disabled selected>-- Choose completed track option --</option>
+                                <option value="ADV. BREAD AND PASTRY PRODUCTION">ADV. BREAD AND
+                                    PASTRY PRODUCTION</option>
+                                <option value="ADV. CULINARY ARTS">ADV. CULINARY ARTS</option>
                                 <option value="ADVANCE BAKING">ADVANCE BAKING</option>
+                                <option value="ADVANCE MOTOR CONTROL">ADVANCE MOTOR CONTROL</option>
+                                <option value="AUTOMOTIVE GAS/DIESEL ENGINE REPAIR">AUTOMOTIVE GAS/DIESEL ENGINE REPAIR
+                                </option>
                                 <option value="AUTOMOTIVE SERVICING">AUTOMOTIVE SERVICING</option>
+                                <option value="BAKING">BAKING</option>
+                                <option value="BAKING AND FOOD PROCESSING">BAKING AND FOOD PROCESSING</option>
                                 <option value="BARTENDING">BARTENDING</option>
+                                <option value="BASIC ACCOUNTING AND ENTREPRENEURSHIP">BASIC ACCOUNTING AND
+                                    ENTREPRENEURSHIP</option>
                                 <option value="BASIC COMPUTER">BASIC COMPUTER</option>
                                 <option value="BASIC COMPUTER-AIDED DESIGN & DRAFTING (Introduction)">BASIC
                                     COMPUTER-AIDED DESIGN & DRAFTING (Introduction)</option>
-                                <option value="BOOKKEEPING (Section 1)">BOOKKEEPING (Section 1)</option>
+                                <option value="BOOKKEEPING">BOOKKEEPING</option>
                                 <option value="BREAD AND PASTRY PRODUCTION">BREAD AND PASTRY PRODUCTION</option>
-                                <option value="COMPUTER-AIDED DESIGN w/ APPLICATION (Advanced)">COMPUTER-AIDED DESIGN w/
-                                    APPLICATION (Advanced)</option>
+                                <option value="COMPUTER HARDWARE">COMPUTER HARDWARE</option>
                                 <option value="COMPUTER PROGRAMMING">COMPUTER PROGRAMMING</option>
                                 <option value="COMPUTER SYSTEM SERVICING">COMPUTER SYSTEM SERVICING</option>
+                                <option value="COMPUTER-AIDED DESIGN w/ APPLICATION (Advanced)">COMPUTER-AIDED DESIGN w/
+                                    APPLICATION (Advanced)</option>
                                 <option value="COOKERY">COOKERY</option>
+                                <option value="COSMETOLOGY">COSMETOLOGY</option>
+                                <option value="CULINARY">CULINARY</option>
+                                <option value="CULINARY ARTS">CULINARY ARTS</option>
+                                <option value="DRAFTING WITH BASIC CAD">DRAFTING WITH BASIC CAD</option>
                                 <option value="ELECTRICAL INSTALLATION AND MAINTENANCE">ELECTRICAL INSTALLATION AND
                                     MAINTENANCE</option>
+                                <option value="ELECTRONICS TECHNOLOGY">ELECTRONICS TECHNOLOGY</option>
                                 <option value="EMERGENCY SERVICES">EMERGENCY SERVICES</option>
                                 <option value="EVENTS MANAGEMENT">EVENTS MANAGEMENT</option>
                                 <option value="FOOD AND BEVERAGE SERVICES">FOOD AND BEVERAGE SERVICES</option>
                                 <option value="FOOD PROCESSING">FOOD PROCESSING</option>
+                                <option value="FOOD PROCESSING AND PRESERVATION">FOOD PROCESSING AND PRESERVATION
+                                </option>
                                 <option value="GARMENTS AND FASHION DESIGN">GARMENTS AND FASHION DESIGN</option>
-                                <option value="HOUSEHOLD SERVICES / HOUSEKEEPING W/ HOTEL OPERATION">HOUSEHOLD SERVICES
-                                    / HOUSEKEEPING W/ HOTEL OPERATION</option>
+                                <option value="HOUSEHOLD SERVICES/HOUSEKEEPING WITH HOTEL OPERATION">HOUSEHOLD
+                                    SERVICES/HOUSEKEEPING WITH HOTEL OPERATION</option>
+                                <option value="MACHINE SHOP PRACTICE">MACHINE SHOP PRACTICE</option>
                                 <option value="MOTOR AND MOTOR CONTROL">MOTOR AND MOTOR CONTROL</option>
                                 <option value="MOTORCYCLE AND SMALL ENGINE SERVICING">MOTORCYCLE AND SMALL ENGINE
                                     SERVICING</option>
@@ -687,7 +706,7 @@ $programs_stmt->close();
                                 <option value="REFRIGERATION AND AIRCONDITIONING SERVICING">REFRIGERATION AND
                                     AIRCONDITIONING SERVICING</option>
                                 <option value="SHIELDED METAL ARC WELDING">SHIELDED METAL ARC WELDING</option>
-                                <option value="WEB PAGE DEVELOPMENT">WEB PAGE DEVELOPMENT</option>
+                                <option value="WER PAGE DEVELOPMENT">WER PAGE DEVELOPMENT</option>
                             </select>
                         </div>
 
